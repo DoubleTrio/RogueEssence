@@ -596,12 +596,12 @@ namespace RogueEssence.Data
             }
         }
 
+
         private void LoadStartParams()
         {
             Start = new StartParams();
-            string path = PathMod.ModPath(DATA_PATH + "StartParams.xml");
             //try to load from file
-            if (File.Exists(path))
+            foreach(string path in PathMod.FallforthPaths(DATA_PATH + "StartParams.xml"))
             {
                 try
                 {
@@ -612,59 +612,67 @@ namespace RogueEssence.Data
                     xmldoc.Load(path);
 
                     XmlNode startChars = xmldoc.DocumentElement.SelectSingleNode("StartChars");
-                    foreach (XmlNode startChar in startChars.SelectNodes("StartChar"))
+                    if (startChars != null)
                     {
-                        XmlNode startSpecies = startChar.SelectSingleNode("Species");
-                        string species = startSpecies.InnerText;
-                        XmlNode startForm = startChar.SelectSingleNode("Form");
-                        int form = Int32.Parse(startForm.InnerText);
-                        XmlNode startSkin = startChar.SelectSingleNode("Skin");
-                        string skin = startSkin.InnerText;
-                        XmlNode startGender = startChar.SelectSingleNode("Gender");
-                        Gender gender = Enum.Parse<Gender>(startGender.InnerText);
+                        foreach (XmlNode startChar in startChars.SelectNodes("StartChar"))
+                        {
+                            string species = XmlExt.InnerTextWithDefault(startChar, "Species", "");
+                            XmlNode startForm = startChar.SelectSingleNode("Form");
+                            int form = startForm != null ? Int32.Parse(startForm.InnerText) : 0;
+                            string skin = XmlExt.InnerTextWithDefault(startChar, "Skin", "");
+                            XmlNode startGender = startChar.SelectSingleNode("Gender");
+                            Gender gender = startGender != null ? Enum.Parse<Gender>(startGender.InnerText) : Gender.Unknown;
+                            string name = XmlExt.InnerTextWithDefault(startChar, "Name", "");
 
-                        XmlNode startName = startChar.SelectSingleNode("Name");
-                        string name = startName.InnerText;
-
-                        Start.Chars.Add(new StartChar(new MonsterID(species, form, skin, gender), name));
+                            Start.Chars.Add(new StartChar(new MonsterID(species, form, skin, gender), name));
+                        }
                     }
 
                     XmlNode startTeams = xmldoc.DocumentElement.SelectSingleNode("StartTeams");
-                    foreach (XmlNode startTeam in startTeams.SelectNodes("StartTeam"))
-                        Start.Teams.Add(startTeam.InnerText);
+                    if (startTeams != null)
+                    {
+                        foreach (XmlNode startTeam in startTeams.SelectNodes("StartTeam"))
+                            Start.Teams.Add(startTeam.InnerText);
+                    }
 
                     XmlNode startLevel = xmldoc.DocumentElement.SelectSingleNode("StartLevel");
-                    Start.Level = Int32.Parse(startLevel.InnerText);
+                    if (startLevel != null)
+                        Start.Level = Int32.Parse(startLevel.InnerText);
 
                     XmlNode maxLevel = xmldoc.DocumentElement.SelectSingleNode("MaxLevel");
-                    Start.MaxLevel = Int32.Parse(maxLevel.InnerText);
+                    if (maxLevel != null)
+                        Start.MaxLevel = Int32.Parse(maxLevel.InnerText);
 
                     XmlNode startPersonality = xmldoc.DocumentElement.SelectSingleNode("StartPersonality");
-                    Start.Personality = Int32.Parse(startPersonality.InnerText);
+                    if (startPersonality != null)
+                        Start.Personality = Int32.Parse(startPersonality.InnerText);
 
-                    DefaultZone = xmldoc.DocumentElement.SelectSingleNode("DefaultZone").InnerText;
-                    DefaultRank = xmldoc.DocumentElement.SelectSingleNode("DefaultRank").InnerText;
-                    DefaultSkin = xmldoc.DocumentElement.SelectSingleNode("DefaultSkin").InnerText;
-                    DefaultAI = xmldoc.DocumentElement.SelectSingleNode("DefaultAI").InnerText;
-                    DefaultTile = xmldoc.DocumentElement.SelectSingleNode("DefaultTile").InnerText;
-                    DefaultElement = xmldoc.DocumentElement.SelectSingleNode("DefaultElement").InnerText;
-                    DefaultMapStatus = xmldoc.DocumentElement.SelectSingleNode("DefaultMapStatus").InnerText;
-                    DefaultIntrinsic = xmldoc.DocumentElement.SelectSingleNode("DefaultIntrinsic").InnerText;
-                    DefaultSkill = xmldoc.DocumentElement.SelectSingleNode("DefaultSkill").InnerText;
-                    DefaultMonster = xmldoc.DocumentElement.SelectSingleNode("DefaultMonster").InnerText;
+                    DefaultZone = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultZone", DefaultZone);
+                    DefaultRank = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultRank", DefaultRank);
+                    DefaultSkin = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultSkin", DefaultSkin);
+                    DefaultAI = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultAI", DefaultAI);
+                    DefaultTile = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultTile", DefaultTile);
+                    DefaultElement = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultElement", DefaultElement);
+                    DefaultMapStatus = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultMapStatus", DefaultMapStatus);
+                    DefaultIntrinsic = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultIntrinsic", DefaultIntrinsic);
+                    DefaultSkill = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultSkill", DefaultSkill);
+                    DefaultMonster = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "DefaultMonster", DefaultMonster);
 
                     XmlNode startMap = xmldoc.DocumentElement.SelectSingleNode("StartMap");
-                    Start.Map = new ZoneLoc(startMap.SelectSingleNode("Zone").InnerText,
-                        new SegLoc(Int32.Parse(startMap.SelectSingleNode("Segment").InnerText), Int32.Parse(startMap.SelectSingleNode("ID").InnerText)),
-                        Int32.Parse(startMap.SelectSingleNode("Entry").InnerText));
+                    if (startMap != null)
+                    {
+                        Start.Map = new ZoneLoc(startMap.SelectSingleNode("Zone").InnerText,
+                            new SegLoc(Int32.Parse(startMap.SelectSingleNode("Segment").InnerText), Int32.Parse(startMap.SelectSingleNode("ID").InnerText)),
+                            Int32.Parse(startMap.SelectSingleNode("Entry").InnerText));
+                    }
 
-                    GenFloor = xmldoc.DocumentElement.SelectSingleNode("GenFloor").InnerText;
-                    GenWall = xmldoc.DocumentElement.SelectSingleNode("GenWall").InnerText;
-                    GenUnbreakable = xmldoc.DocumentElement.SelectSingleNode("GenUnbreakable").InnerText;
+                    GenFloor = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "GenFloor", GenFloor);
+                    GenWall = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "GenWall", GenWall);
+                    GenUnbreakable = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "GenUnbreakable", GenUnbreakable);
 
                     XmlNode sightBounds = xmldoc.DocumentElement.SelectSingleNode("SightShape");
-                    SightShape = Enum.Parse<SightBorder>(sightBounds.InnerText);
-                    return;
+                    if (sightBounds != null)
+                        SightShape = Enum.Parse<SightBorder>(sightBounds.InnerText);
                 }
                 catch (Exception ex)
                 {

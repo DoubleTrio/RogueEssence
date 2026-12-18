@@ -729,35 +729,33 @@ namespace RogueEssence.Content
 
         public static void LoadContentParams()
         {
-            string path = PathMod.ModPath(CONTENT_PATH + "ContentParams.xml");
             //try to load from file
-            if (File.Exists(path))
+            foreach (string path in PathMod.FallforthPaths(CONTENT_PATH + "ContentParams.xml"))
             {
                 try
                 {
-
                     XmlDocument xmldoc = new XmlDocument();
                     xmldoc.Load(path);
 
                     XmlNode sysSounds = xmldoc.DocumentElement.SelectSingleNode("Sounds");
 
-                    HungerSE = sysSounds.SelectSingleNode("Hunger").InnerText;
-                    NullDmgSE = sysSounds.SelectSingleNode("NullDmg").InnerText;
-                    CursedSE = sysSounds.SelectSingleNode("Cursed").InnerText;
-                    PickupSE = sysSounds.SelectSingleNode("Pickup").InnerText;
-                    PickupFoeSE = sysSounds.SelectSingleNode("PickupFoe").InnerText;
-                    ReplaceSE = sysSounds.SelectSingleNode("Replace").InnerText;
-                    PlaceSE = sysSounds.SelectSingleNode("Place").InnerText;
-                    EquipSE = sysSounds.SelectSingleNode("Equip").InnerText;
-                    MoneySE = sysSounds.SelectSingleNode("Money").InnerText;
-                    LeaderSE = sysSounds.SelectSingleNode("Leader").InnerText;
+                    if (sysSounds != null)
+                    {
+                        HungerSE = XmlExt.InnerTextWithDefault(sysSounds, "Hunger", HungerSE);
+                        NullDmgSE = XmlExt.InnerTextWithDefault(sysSounds, "NullDmg", NullDmgSE);
+                        CursedSE = XmlExt.InnerTextWithDefault(sysSounds, "Cursed", CursedSE);
+                        PickupSE = XmlExt.InnerTextWithDefault(sysSounds, "Pickup", PickupSE);
+                        PickupFoeSE = XmlExt.InnerTextWithDefault(sysSounds, "PickupFoe", PickupFoeSE);
+                        ReplaceSE = XmlExt.InnerTextWithDefault(sysSounds, "Replace", ReplaceSE);
+                        PlaceSE = XmlExt.InnerTextWithDefault(sysSounds, "Place", PlaceSE);
+                        EquipSE = XmlExt.InnerTextWithDefault(sysSounds, "Equip", EquipSE);
+                        MoneySE = XmlExt.InnerTextWithDefault(sysSounds, "Money", MoneySE);
+                        LeaderSE = XmlExt.InnerTextWithDefault(sysSounds, "Leader", LeaderSE);
+                    }
 
-                    TitleBG = xmldoc.DocumentElement.SelectSingleNode("TitleBG").InnerText;
-
-                    TitleBGM = xmldoc.DocumentElement.SelectSingleNode("TitleBGM").InnerText;
-                    MonsterBGM = xmldoc.DocumentElement.SelectSingleNode("MonsterBGM").InnerText;
-
-                    return;
+                    TitleBG = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "TitleBG", TitleBG);
+                    TitleBGM = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "TitleBGM", TitleBGM);
+                    MonsterBGM = XmlExt.InnerTextWithDefault(xmldoc.DocumentElement, "MonsterBGM", MonsterBGM);
                 }
                 catch (Exception ex)
                 {
